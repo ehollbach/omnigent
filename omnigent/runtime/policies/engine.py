@@ -21,6 +21,7 @@ from omnigent.policies.base import Policy
 from omnigent.policies.function import FunctionPolicy
 from omnigent.policies.schema import AUTOMATIC_RUNTIME_STATE_KEYS, is_reserved_state_key
 from omnigent.policies.types import EvaluationContext, PolicyResult
+from omnigent.spec.dependency_injection import dependencies
 from omnigent.spec.types import (
     DEFAULT_ASK_TIMEOUT,
     LabelDef,
@@ -509,8 +510,10 @@ class PolicyEngine:
             skipped entirely for this context.
         """
         # on=None means the callable self-selects (type: function policies).
-        if spec.on is not None and not any(sel.matches(ctx) for sel in spec.on):
-            return False
+        if spec.on is not None:
+            with dependencies(ctx):
+                if not any(sel.matches() for sel in spec.on):
+                    return False
         if spec.condition is not None and not _condition_matches(
             spec.condition,
             self._labels,
