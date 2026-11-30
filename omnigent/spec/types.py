@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, ClassVar, Literal
 
 from omnigent.inner.datamodel import OSEnvSpec, TerminalEnvSpec
+from omnigent.spec.dependency_injection import inject
 
 if TYPE_CHECKING:
     # EvaluationContext is a runtime evaluation artifact (see
@@ -1305,10 +1306,14 @@ class PhaseSelector:
     phase: Phase
     tool_name: str | None = None
 
+    @inject("EvaluationContext")
     def matches(self, ctx: EvaluationContext) -> bool:
         """
         Test whether this selector matches an evaluation
         context.
+
+        ``ctx`` is injected from the active
+        ``omnigent.spec.dependency_injection.dependencies`` scope.
 
         :param ctx: The current evaluation context
             (phase + resolved tool name).
